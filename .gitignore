@@ -1,0 +1,18 @@
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+/main.pdf
+
+# macOS and editors
+.DS_Store
+*.swp
+*~

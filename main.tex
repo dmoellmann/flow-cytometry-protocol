@@ -1,0 +1,388 @@
+% ==================================================================
+%  Flow cytometry report, Methods Course I (LIMES, Uni Bonn, WS 2026/27)
+%
+%  THIS IS THE ONLY FILE YOU WRITE IN. preamble.tex is layout, references.bib
+%  holds the literature, figures/ holds your screenshots.
+%
+%  How it works
+%    1. Type your numbers once in "YOUR NUMBERS". Every table and calculation
+%       below uses them. A number that is still missing prints as an orange ?.
+%    2. Write under each "% >>> WRITE 1.1 a". The yellow box above it in the PDF
+%       says what belongs there; writing_plan.html has the details.
+%    3. Upload each screenshot to figures/ under the name shown in its empty frame.
+%    4. Replace each \LEGEND{...} with your own figure or table legend.
+%    5. Before submitting: \ShowNotes{false}. Orange leftovers = not finished.
+%
+%  Overleaf: New Project > Upload Project > the zip. Compiler pdfLaTeX (default).
+% ==================================================================
+\documentclass[11pt,a4paper]{article}
+\newcommand{\ShowNotes}{true}        % true / false
+\input{preamble}
+
+% ---------------- your details ----------------
+\newcommand{\GroupName}{Group 06}
+\newcommand{\Authors}{Kuznetsov P., Möllmann D., Ng D.}   % taken from the photometry protocol: same team?
+
+% ==================================================================
+%  YOUR NUMBERS   (leave the braces empty while a number is unknown)
+% ==================================================================
+% ---------------- spleen: cell counting, 10 Dec ----------------
+\SetNum{SpFraction}{1/3}          % part of the spleen you processed (1 = whole, 1/2, 1/3)
+\SetNum{SpVolume}{1}              % ml FACS buffer the pellet was resuspended in
+\SetNum{SpDF}{40}                 % Neubauer dilution factor: 1:20, then 1:1 trypan blue = 40
+\SetCounts{SpNeuLive}{}           % live cells in each large square, e.g. {52, 47}
+\SetCounts{SpNeuDead}{}           % dead (blue) cells in the same squares
+\SetCounts{SpGuava}{}             % Guava viable cells per ml, one value per well, e.g. {2.1e7, 1.9e7}
+\SetCounts{SpGuavaViab}{}         % Guava viability in %, same wells
+
+% ---------------- spleen: event counts from FlowJo ----------------
+\SetNum{SpAll}{34268}             % full stain, all events (from the FCS file)
+\SetNum{SpCells}{}                % Python check: 8060
+\SetNum{SpSingle}{}               % Python check: 7663
+\SetNum{SpLive}{}                 % Python check: 6221
+\SetNum{SpCDff}{}                 % CD45+          Python check: 6024
+\SetNum{SpT}{}                    % CD3e+          Python check: 1828
+\SetNum{SpCDeight}{}              % CD8+ CD4-      Python check: 819
+\SetNum{SpCDfour}{}               % CD4+ CD8-      Python check: 827
+
+% ---------------- bone marrow: ask the other group ----------------
+\SetNum{BmLegs}{}                 % how many legs were pooled
+\SetNum{BmVolume}{1}              % ml FACS buffer after RBC lysis
+\SetNum{BmDF}{40}                 % Neubauer dilution factor
+\SetCounts{BmNeuLive}{}           % live cells in each large square
+\SetCounts{BmNeuDead}{}           % dead cells in the same squares
+\SetCounts{BmGuava}{}             % Guava viable cells per ml
+\SetCounts{BmGuavaViab}{}         % Guava viability in %
+
+% ---------------- bone marrow: event counts from FlowJo ----------------
+\SetNum{BmAll}{207834}            % full stain, all events (from the FCS file)
+\SetNum{BmCells}{}                % Python check: 195453
+\SetNum{BmSingle}{}               % Python check: 183533
+\SetNum{BmLive}{}                 % live, lineage-  Python check: 161274
+\SetNum{BmCDff}{}                 % CD45+           Python check: 119583
+\SetNum{BmNeutro}{}               % CD11b+ Ly-6G+   Python check: 43550
+
+% ---------------- calculated from the numbers above (nothing to type) ----------------
+\SetNum{SpNeuMl}{\Val{SpNeuLive}*10000*\Val{SpDF}}                  % live cells per ml
+\SetNum{SpNeuOrgan}{\Val{SpNeuMl}*\Val{SpVolume}/\Val{SpFraction}}  % live cells per whole spleen
+\SetNum{SpNeuViab}{100*\Val{SpNeuLive}/(\Val{SpNeuLive}+\Val{SpNeuDead})}
+\SetNum{SpGuavaOrgan}{\Val{SpGuava}*\Val{SpVolume}/\Val{SpFraction}}
+\SetNum{BmNeuMl}{\Val{BmNeuLive}*10000*\Val{BmDF}}
+\SetNum{BmNeuLeg}{\Val{BmNeuMl}*\Val{BmVolume}/\Val{BmLegs}}        % live cells per leg
+\SetNum{BmNeuViab}{100*\Val{BmNeuLive}/(\Val{BmNeuLive}+\Val{BmNeuDead})}
+\SetNum{BmGuavaLeg}{\Val{BmGuava}*\Val{BmVolume}/\Val{BmLegs}}
+\SetNum{BmNeuTotLeg}{\Val{BmNeuLeg}/(\Val{BmNeuViab}/100)}          % live + dead cells per leg
+\SetNum{BmGuavaTotLeg}{\Val{BmGuavaLeg}/(\Val{BmGuavaViab}/100)}
+
+\begin{document}
+
+\begin{center}
+  {\bfseries\fontsize{13}{16}\selectfont Flow Cytometry Assays: Splenic CD8 T Cells}\\[3pt]
+  \Authors\ \textperiodcentered\ \GroupName\ \textperiodcentered\ Methods Course I, WS 2026/27
+\end{center}
+
+\CHECK{Title, names and group number are placeholders. The script does not name a deadline or a file name for the report, so look on eCampus.}
+
+% ==================================================================
+\section{Results}
+% Observations only. Every "because" belongs in chapter 2.
+% ==================================================================
+
+% ------------------------------------------------------------------
+\subsection{Antibody panel design and target population}\label{sec:panel}
+
+\NOTE{1.1 a: What guided the panel design}{Target population and the markers that define it. One dye per detector on the two-laser FACSCanto II. Why a live/dead dye. Why CD4 is in the panel.}
+% >>> WRITE 1.1 a
+The target population were CD8 positive T-Cells. 
+These are white blood cells that are defined by the CD8 receptor carried on the surface.
+To detect them, multiple stains where used with single-stainings for compensation.
+Zombie Green was used to exclude dead cells, CD45 antibodies with PE dye to filter for leukocytesm CD3e with PE-Cy5 for T cells and CD8 with APC for the target population.
+CD4 antibodies with FITC dye were used to exclude CD4+ T cells (\cref{tab:panel}).
+
+\NOTE{1.1 b: The panel and what was measured}{Refer to \cref{tab:panel}. Which marker identifies which cells. Which tubes were acquired (unstained, singles, Zombie controls, one full stain; no FMOs).}
+% >>> WRITE 1.1 b
+
+
+\CHECK{Your panel sheet says Zombie NIR (APC-Cy7), but the tubes are named Zombie Green and the dead cells light up in FITC. The table lists Zombie Green; confirm it from your notes.}
+
+\begin{table}[H]
+  \caption{\LEGEND{panel of group 06, target population, organ, what the volumes refer to}}
+  \label{tab:panel}
+  \tenpt
+  \begin{tabularx}{\linewidth}{@{}l l l l l X@{}}
+    \toprule
+    Marker & Dye & Laser, filter & Dilution & Volume & Identifies \\
+    \midrule
+    CD45  & PE      & \SI{488}{nm}, 585/42 & 1:400 & \SI{0.25}{\micro l} & leukocytes \\
+    CD3e  & PE-Cy5  & \SI{488}{nm}, 670LP  & 1:400 & \SI{0.25}{\micro l} & T cells \\
+    CD8   & APC     & \SI{633}{nm}, 660/20 & 1:200 & \SI{0.5}{\micro l}  & CD8 T cells (target) \\
+    CD4   & FITC    & \SI{488}{nm}, 530/30 & 1:200 & \SI{0.5}{\micro l}  & CD4 T cells (excluded) \\
+    Live/dead & Zombie Green & \SI{488}{nm}, 530/30 & 1:500 & \SI{1}{\micro l} in \SI{499}{\micro l} PBS & dead cells (excluded) \\
+    \midrule
+    \multicolumn{4}{@{}l}{FACS buffer per \SI{50}{\micro l} of 2$\times$ antibody mix} & \SI{48.5}{\micro l} & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Cell counting and absolute cell number calculation}\label{sec:counting}
+
+\NOTE{1.2 a: How the numbers were obtained}{Part of the spleen processed, resuspension volume, dilution factor of each method. Then the calculation: \cref{eq:neubauer,eq:organ} fill themselves in from the numbers at the top of the file. Say that $k$ scales the count up to a whole spleen ($k$ = 1/fraction processed).}
+% >>> WRITE 1.2 a
+
+
+\CHECK{Spleen fraction: 1/3 comes from your \texttt{counts.json}, but the planning workbook says ``2 mg'' with factor 1. Dilution factor 40 assumes 1:20 plus 1:1 trypan blue.}
+
+\begin{equation}\label{eq:neubauer}
+  c = \frac{\text{cells counted}\times 10^{4}\times\text{dilution factor}}{\text{squares counted}}
+    = \frac{\Show{\Val{SpNeuLiveSum}}\times 10^{4}\times\Show{\Val{SpDF}}}{\Show{\Val{SpNeuLiveN}}}
+    = \Sci{\Val{SpNeuMl}}\ \text{cells/ml}
+\end{equation}
+\begin{equation}\label{eq:organ}
+  N_\text{spleen} = c \times V \times k
+    = \Sci{\Val{SpNeuMl}}\ \text{cells/ml}\times\Show{\Val{SpVolume}}\ \text{ml}\times\Show{1/\Val{SpFraction}}
+    = \Sci{\Val{SpNeuOrgan}}\ \text{cells}
+\end{equation}
+
+\NOTE{1.2 b: Neubauer chamber and Guava compared}{State both results from \cref{tab:counts} and by what factor they differ. Only that they differ; the reasons go to 2.2 a.}
+% >>> WRITE 1.2 b
+
+
+\begin{table}[H]
+  \caption{\LEGEND{spleen cell counts with both methods, organ and fraction, number of squares and wells}}
+  \label{tab:counts}
+  \tenpt
+  \begin{tabularx}{\linewidth}{@{}X r r@{}}
+    \toprule
+    Spleen & Neubauer chamber & Guava easyCyte \\
+    \midrule
+    Squares or wells counted & \Show{\Val{SpNeuLiveN}} & \Show{\Val{SpGuavaN}} \\
+    Mean live cells per large square & \Show[1]{\Val{SpNeuLive}} & -- \\
+    Live cells per ml & \Sci{\Val{SpNeuMl}} & \Sci{\Val{SpGuava}} \\
+    Viability (\%) & \Show[1]{\Val{SpNeuViab}} & \Show[1]{\Val{SpGuavaViab}} \\
+    Live cells per whole spleen & \Sci{\Val{SpNeuOrgan}} & \Sci{\Val{SpGuavaOrgan}} \\
+    \midrule
+    Ratio Guava / Neubauer & \multicolumn{2}{r@{}}{\Show[2]{\Val{SpGuavaOrgan}/\Val{SpNeuOrgan}}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\NOTE{1.2 c: CD8 T cells per spleen}{Frequency among live single cells (from \cref{sec:gating}) times live cells per spleen, with \cref{eq:target}. Give the number for both counting methods and say that n = 1.}
+% >>> WRITE 1.2 c
+
+
+\begin{equation}\label{eq:target}
+  N_\text{CD8} = \frac{\text{CD8 T cells}}{\text{live single cells}}\times N_\text{spleen}
+    = \frac{\Show{\Val{SpCDeight}}}{\Show{\Val{SpLive}}}\times\Sci{\Val{SpNeuOrgan}}
+    = \Sci{\Val{SpCDeight}/\Val{SpLive}*\Val{SpNeuOrgan}}
+\end{equation}
+
+\begin{table}[H]
+  \caption{\LEGEND{absolute numbers per whole spleen from both counting methods, n = 1}}
+  \label{tab:absolute}
+  \tenpt
+  \begin{tabularx}{\linewidth}{@{}X r r r@{}}
+    \toprule
+    Cells per whole spleen & \% of live single cells & with Neubauer count & with Guava count \\
+    \midrule
+    CD45\pos{} leukocytes & \Pct{SpCDff}{SpLive} & \Sci{\Val{SpCDff}/\Val{SpLive}*\Val{SpNeuOrgan}} & \Sci{\Val{SpCDff}/\Val{SpLive}*\Val{SpGuavaOrgan}} \\
+    CD3e\pos{} T cells & \Pct{SpT}{SpLive} & \Sci{\Val{SpT}/\Val{SpLive}*\Val{SpNeuOrgan}} & \Sci{\Val{SpT}/\Val{SpLive}*\Val{SpGuavaOrgan}} \\
+    \textbf{CD8 T cells} & \Pct{SpCDeight}{SpLive} & \Sci{\Val{SpCDeight}/\Val{SpLive}*\Val{SpNeuOrgan}} & \Sci{\Val{SpCDeight}/\Val{SpLive}*\Val{SpGuavaOrgan}} \\
+    CD4 T cells & \Pct{SpCDfour}{SpLive} & \Sci{\Val{SpCDfour}/\Val{SpLive}*\Val{SpNeuOrgan}} & \Sci{\Val{SpCDfour}/\Val{SpLive}*\Val{SpGuavaOrgan}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Gating strategy and compensation}\label{sec:gating}
+
+\NOTE{1.3 a: Compensation}{Which controls the matrix was calculated from. The largest spillover values in \cref{fig:comp-spleen}, with numbers.}
+% >>> WRITE 1.3 a
+
+
+\begin{figure}[H]
+  \centering
+  \Fig{fig_compensation_spleen.png}{FlowJo compensation matrix of the spleen panel: PE, PE-Cy5, FITC, APC}
+  \caption{\LEGEND{compensation matrix, spleen, which single stains, what rows and columns mean}}
+  \label{fig:comp-spleen}
+\end{figure}
+
+\NOTE{1.3 b: Gating strategy}{Walk through \cref{fig:gating-spleen} in order: cells, single cells, live, CD45\pos, CD3e\pos, CD8\pos{} CD4\negt. For each gate: axes, what it keeps, which control set the edge.}
+% >>> WRITE 1.3 b
+
+
+\begin{figure}[H]
+  \centering
+  \Fig{fig_gating_spleen.png}{FlowJo layout with all six gates of the full stain, gate names, \% of parent, axis labels with marker and dye}
+  \caption{\LEGEND{gating strategy, spleen, group 06, full stain, n = 1, each gate and axis, \% of parent}}
+  \label{fig:gating-spleen}
+\end{figure}
+
+\NOTE{1.3 c: The live gate}{\Cref{fig:fitc} shows CD4 and Zombie Green in the same detector. Describe the three FITC peaks and where the live gate was set. What it means for the panel goes to 2.1 b.}
+% >>> WRITE 1.3 c
+
+
+\begin{figure}[H]
+  \centering
+  \includegraphics{fitc_zombie_cd4.pdf}   % drawn in Python from your FCS files; a FlowJo overlay works too
+  \caption{\LEGEND{a: FITC histograms of single cells in the CD4 single stain, the Zombie Green tube and the full stain; b: CD8 against FITC, full stain; red line = edge of the live gate; compensated; spleen, n = 1}}
+  \label{fig:fitc}
+\end{figure}
+
+\NOTE{1.3 d: Was the target population detected?}{Say clearly yes or no. Events and frequencies from \cref{tab:gates-spleen}, CD8 next to CD4 T cells.}
+% >>> WRITE 1.3 d
+
+
+\begin{table}[H]
+  \caption{\LEGEND{events and frequencies in the full stain, spleen, n = 1}}
+  \label{tab:gates-spleen}
+  \tenpt
+  \begin{tabularx}{\linewidth}{@{}X l r r r@{}}
+    \toprule
+    Gate & Parent & Events & \% of parent & \% of live \\
+    \midrule
+    All events & -- & \Show{\Val{SpAll}} & -- & -- \\
+    Cells & all events & \Show{\Val{SpCells}} & \Pct{SpCells}{SpAll} & -- \\
+    Single cells & cells & \Show{\Val{SpSingle}} & \Pct{SpSingle}{SpCells} & -- \\
+    Live cells & single cells & \Show{\Val{SpLive}} & \Pct{SpLive}{SpSingle} & 100 \\
+    CD45\pos{} leukocytes & live cells & \Show{\Val{SpCDff}} & \Pct{SpCDff}{SpLive} & \Pct{SpCDff}{SpLive} \\
+    CD3e\pos{} T cells & CD45\pos & \Show{\Val{SpT}} & \Pct{SpT}{SpCDff} & \Pct{SpT}{SpLive} \\
+    \textbf{CD8\pos{} CD4\negt{} T cells} & CD3e\pos & \Show{\Val{SpCDeight}} & \Pct{SpCDeight}{SpT} & \Pct{SpCDeight}{SpLive} \\
+    CD4\pos{} CD8\negt{} T cells & CD3e\pos & \Show{\Val{SpCDfour}} & \Pct{SpCDfour}{SpT} & \Pct{SpCDfour}{SpLive} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------
+\subsection{Analysis of a second organ (data from another group)}\label{sec:second}
+
+\NOTE{1.4 a: Whose data and which panel}{Bone marrow, target neutrophils, data from another group. Their panel (\cref{tab:panel-bm}) and which tubes they gave you.}
+% >>> WRITE 1.4 a
+
+
+\CHECK{Name the other group correctly: your folder says ``group1'' and ``B1'', their FCS files say ``Gruppe 2''. Ask them for dilutions, counts, number of legs and how they planned to gate.}
+
+\begin{table}[H]
+  \caption{\LEGEND{panel of the other group, bone marrow, target neutrophils, read from the FCS files}}
+  \label{tab:panel-bm}
+  \tenpt
+  \begin{tabularx}{\linewidth}{@{}l l l X@{}}
+    \toprule
+    Marker & Dye & Laser, filter & Identifies \\
+    \midrule
+    Live/dead + lineage & Zombie Green + Alexa Fluor 488 & \SI{488}{nm}, 530/30 & dead and lineage\pos{} cells (excluded) \\
+    CD45  & PE          & \SI{488}{nm}, 585/42 & leukocytes \\
+    Ly-6G & PerCP-Cy5.5 & \SI{488}{nm}, 670LP  & neutrophils (target) \\
+    CD11b & APC         & \SI{633}{nm}, 660/20 & myeloid cells \\
+    Ly-6C & APC-Cy7     & \SI{633}{nm}, 780/60 & monocytes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\NOTE{1.4 b: Compensation and gating}{Same order as in 1.3: largest spillover values (\cref{fig:comp-bm}), then the gates (\cref{fig:gating-bm}). Say what you did differently from the spleen.}
+% >>> WRITE 1.4 b
+
+
+\begin{figure}[H]
+  \centering
+  \Fig{fig_compensation_bm.png}{FlowJo compensation matrix of the bone marrow panel: AF488, PE, PerCP-Cy5.5, APC, APC-Cy7}
+  \caption{\LEGEND{compensation matrix, bone marrow, data of the other group}}
+  \label{fig:comp-bm}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \Fig{fig_gating_bm.png}{FlowJo layout: cells, single cells, live lineage-negative, CD45, then CD11b against Ly-6G, with \% of parent}
+  \caption{\LEGEND{gating strategy for neutrophils, bone marrow, other group, full stain, n = 1, \% of parent}}
+  \label{fig:gating-bm}
+\end{figure}
+
+\NOTE{1.4 c: Neutrophils found, and how many per leg}{Detected or not, frequency (\cref{tab:gates-bm}), number per leg (\cref{tab:absolute-bm}). Then one sentence that puts spleen and bone marrow side by side, without explaining the difference.}
+% >>> WRITE 1.4 c
+
+
+\begin{table}[H]
+  \caption{\LEGEND{events and frequencies in the full stain, bone marrow, other group, n = 1}}
+  \label{tab:gates-bm}
+  \tenpt
+  \begin{tabularx}{\linewidth}{@{}X l r r r@{}}
+    \toprule
+    Gate & Parent & Events & \% of parent & \% of live lin\negt \\
+    \midrule
+    All events & -- & \Show{\Val{BmAll}} & -- & -- \\
+    Cells & all events & \Show{\Val{BmCells}} & \Pct{BmCells}{BmAll} & -- \\
+    Single cells & cells & \Show{\Val{BmSingle}} & \Pct{BmSingle}{BmCells} & -- \\
+    Live lineage\negt{} cells & single cells & \Show{\Val{BmLive}} & \Pct{BmLive}{BmSingle} & 100 \\
+    CD45\pos{} leukocytes & live lin\negt & \Show{\Val{BmCDff}} & \Pct{BmCDff}{BmLive} & \Pct{BmCDff}{BmLive} \\
+    \textbf{CD11b\pos{} Ly-6G\pos{} neutrophils} & CD45\pos & \Show{\Val{BmNeutro}} & \Pct{BmNeutro}{BmCDff} & \Pct{BmNeutro}{BmLive} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% Their dye channel removes dead AND lineage+ cells together, so "live" here is not the
+% "live" of the cell counters. The number per leg therefore uses
+% (neutrophils / single cells) x (live + dead cells per leg).
+\begin{table}[H]
+  \caption{\LEGEND{cell counts and neutrophils per leg, bone marrow, other group, both counting methods, how the number was calculated}}
+  \label{tab:absolute-bm}
+  \tenpt
+  \begin{tabularx}{\linewidth}{@{}X r r@{}}
+    \toprule
+    Bone marrow, per leg & Neubauer chamber & Guava easyCyte \\
+    \midrule
+    Live cells & \Sci{\Val{BmNeuLeg}} & \Sci{\Val{BmGuavaLeg}} \\
+    Viability (\%) & \Show[1]{\Val{BmNeuViab}} & \Show[1]{\Val{BmGuavaViab}} \\
+    Live and dead cells & \Sci{\Val{BmNeuTotLeg}} & \Sci{\Val{BmGuavaTotLeg}} \\
+    \textbf{Neutrophils} (\Pct{BmNeutro}{BmSingle}\,\% of single cells) & \Sci{\Val{BmNeutro}/\Val{BmSingle}*\Val{BmNeuTotLeg}} & \Sci{\Val{BmNeutro}/\Val{BmSingle}*\Val{BmGuavaTotLeg}} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ==================================================================
+\section{Discussion}
+% Interpretation. Point back to the figures and tables, do not repeat all numbers.
+% ==================================================================
+
+% ------------------------------------------------------------------
+\subsection{Flow cytometry analysis}\label{sec:disc-flow}
+
+\NOTE{2.1 a: Did the panel work?}{Judge the CD8 result. Compare the frequency with published values for mouse spleen (\texttt{hensel2019}) and with your own CD4 T cells.}
+% >>> WRITE 2.1 a
+
+
+\NOTE{2.1 b: What limited the panel}{Zombie Green and CD4-FITC in one detector: why the analysis still worked and what could not be told apart. PE-Cy5 spillover into APC. No FMOs.}
+% >>> WRITE 2.1 b
+
+
+\NOTE{2.1 c: How to improve it, and other uses}{Concrete changes to dyes, controls, replicates and event number. One further question the panel could answer.}
+% >>> WRITE 2.1 c
+
+
+\NOTE{2.1 d: Spleen and bone marrow, your group and the other}{Biological differences (what each organ does) kept apart from technical ones (panel, debris, event number, staining).}
+% >>> WRITE 2.1 d
+
+
+\NOTE{2.1 e: How reliable is it?}{n = 1, no SD. Which gate edges change the result. What would have to be repeated.}
+% >>> WRITE 2.1 e
+
+
+% ------------------------------------------------------------------
+\subsection{Cell counting}\label{sec:disc-counting}
+
+\NOTE{2.2 a: Why the two methods differ}{Explain the difference you stated in 1.2 b, in the direction you actually found.}
+% >>> WRITE 2.2 a
+
+
+\NOTE{2.2 b: Accuracy and limits of each method}{One strength and the main error source of each. Which of the two you trust more for the number of CD8 T cells, and why.}
+% >>> WRITE 2.2 b
+
+
+\NOTE{2.2 c: How to count better next time}{Specific steps, not ``work more carefully''.}
+% >>> WRITE 2.2 c
+
+
+% ==================================================================
+\NOTE{3: References}{Built automatically from every \texttt{\textbackslash cite\{key\}}, so chapter 3 appears after your first citation. The keys are in \texttt{references.bib}.}
+\printbibliography[heading=bibnumbered,title={References}]
+
+\end{document}

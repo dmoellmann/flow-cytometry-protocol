@@ -1,0 +1,137 @@
+% ==================================================================
+%  Layout only. You do not need to open this file to write the report.
+%  Follows Appendix A.3 of the course script: Arial-type sans serif, 11 pt,
+%  black, titles bold and max. 13 pt, legends 9-11 pt, line spacing 1.15-1.5,
+%  page number at the bottom of every page, numbered chapters.
+% ==================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}                       % Helvetica, same shapes and widths as Arial
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{textcomp}
+\usepackage[english]{babel}
+\usepackage{microtype}
+
+% --- page
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5\baselineskip}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% --- maths and numbers
+\usepackage{amsmath}
+\usepackage[helvet]{sfmath}               % sans-serif maths
+\usepackage{siunitx}
+\sisetup{group-separator={\,},group-minimum-digits=4,exponent-product=\times}
+
+% --- titles: bold, 13 / 12 pt
+\usepackage{titlesec}
+\titleformat{\section}{\bfseries\fontsize{13}{16}\selectfont}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\bfseries\fontsize{12}{15}\selectfont}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.0\baselineskip}{0.3\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.8\baselineskip}{0.2\baselineskip}
+
+% --- figures and tables: legends and table text 10 pt
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage{booktabs,tabularx,array}
+\newcommand{\tenpt}{\fontsize{10}{12.5}\selectfont}
+\usepackage{caption}
+\DeclareCaptionFont{tenpt}{\tenpt}
+\captionsetup{font=tenpt,labelfont=bf,justification=justified,singlelinecheck=false,skip=5pt}
+\captionsetup[table]{position=top}
+
+% --- references: numbered [1], [2], ... in order of appearance
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,maxbibnames=6,minbibnames=3,giveninits=true,url=false,isbn=false]{biblatex}
+\addbibresource{references.bib}
+
+% --- links and cross-references
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+
+% --- superscripts for populations: CD8\pos, CD4\negt, Ly-6C\hi, Ly-6C\lo
+\newcommand{\pos}{\textsuperscript{+}}
+\newcommand{\negt}{\textsuperscript{\textminus}}
+\newcommand{\hi}{\textsuperscript{hi}}
+\newcommand{\lo}{\textsuperscript{lo}}
+
+% --- writing aids -------------------------------------------------
+\usepackage{etoolbox}
+\usepackage[most]{tcolorbox}
+\newcommand{\HintFont}{\fontsize{9}{11.5}\selectfont}
+\definecolor{noteback}{HTML}{FFF8D6}\definecolor{notehead}{HTML}{FFE97F}
+\definecolor{checkback}{HTML}{FDEAE6}\definecolor{checkhead}{HTML}{F6B9AB}
+\newtcolorbox{hintbox}[2]{breakable,colback=#2back,colframe=#2head,boxrule=0.4pt,arc=1pt,
+  left=5pt,right=5pt,top=3pt,bottom=3pt,before skip=4pt,after skip=6pt,
+  fontupper=\HintFont,title={#1},coltitle=black,colbacktitle=#2head,
+  fonttitle=\HintFont\bfseries,toptitle=1pt,bottomtitle=1pt,parbox=false}
+% \NOTE{1.1 a -- topic}{what belongs here}     \CHECK{something to confirm}
+\ifdefstring{\ShowNotes}{true}{%
+  \newcommand{\NOTE}[2]{\begin{hintbox}{#1}{note}#2\end{hintbox}}%
+  \newcommand{\CHECK}[1]{\begin{hintbox}{Please check}{check}#1\end{hintbox}}%
+}{%
+  \newcommand{\NOTE}[2]{}%
+  \newcommand{\CHECK}[1]{}%
+}
+% These two stay visible even with \ShowNotes{false}, so nothing unfinished slips through.
+\DeclareRobustCommand{\LEGEND}[1]{\textcolor{orange!85!black}{[legend to write: #1]}}
+\newcommand{\Missing}{\textcolor{orange!85!black}{\textbf{?}}}
+
+% \Fig{file name}{what the screenshot shows}: prints the picture as soon as the
+% file is in figures/, and a labelled empty frame until then.
+\newcommand{\Fig}[2]{%
+  \IfFileExists{figures/#1}{\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{#1}}{%
+    \fbox{\begin{minipage}[c][5.2cm][c]{0.96\linewidth}\centering\HintFont
+      \textbf{Upload your screenshot as}\\[2pt]\texttt{figures/\detokenize{#1}}\\[6pt]#2\end{minipage}}}}
+
+% --- numbers: typed once at the top of main.tex, calculated here --------------
+\ExplSyntaxOn
+\cs_new:Npn \fc_val:n #1 { \cs_if_exist:cTF { fc_num_#1 } { \use:c { fc_num_#1 } } { nan } }
+% nan ("not a number") is the only value that differs from itself
+\cs_new_protected:Npn \fc_if_known:nTF #1 #2 #3 { \fp_compare:nTF { (#1) = (#1) } {#2} {#3} }
+% \SetNum{name}{value}; an empty value counts as "not known yet"
+\NewDocumentCommand \SetNum { m m }
+  { \tl_if_blank:nTF {#2} { \cs_gset:cpn { fc_num_#1 } { nan } }
+                          { \fc_if_known:nTF {#2} { \cs_gset:cpx { fc_num_#1 } { \fp_eval:n {#2} } }
+                                                  { \cs_gset:cpn { fc_num_#1 } { nan } } } }
+% \SetCounts{name}{a, b, c}: stores the mean under name, how many under nameN, the sum under nameSum
+\fp_new:N \l_fc_sum_fp
+\int_new:N \l_fc_n_int
+\NewDocumentCommand \SetCounts { m m }
+  {
+    \fp_zero:N \l_fc_sum_fp \int_zero:N \l_fc_n_int
+    \clist_map_inline:nn {#2} { \fp_add:Nn \l_fc_sum_fp {##1} \int_incr:N \l_fc_n_int }
+    \int_compare:nNnTF \l_fc_n_int = 0
+      { \cs_gset:cpn { fc_num_#1 } { nan } \cs_gset:cpn { fc_num_#1N } { nan } \cs_gset:cpn { fc_num_#1Sum } { nan } }
+      {
+        \cs_gset:cpx { fc_num_#1 }    { \fp_eval:n { \l_fc_sum_fp / \int_use:N \l_fc_n_int } }
+        \cs_gset:cpx { fc_num_#1N }   { \int_use:N \l_fc_n_int }
+        \cs_gset:cpx { fc_num_#1Sum } { \fp_use:N \l_fc_sum_fp }
+      }
+  }
+\NewExpandableDocumentCommand \Val { m } { ( \fc_val:n {#1} ) }
+% \Show[decimals]{expression}   e.g. \Show{\Val{SpCells}}   \Show[1]{...}
+\NewDocumentCommand \Show { O{0} m }
+  {
+    \fc_if_known:nTF {#2}
+      { \num[round-mode=places,round-precision=#1] { \fp_eval:n {#2} } }
+      { \Missing }
+  }
+% \Sci{expression}: 1.23 x 10^7
+\NewDocumentCommand \Sci { m }
+  {
+    \fc_if_known:nTF {#1}
+      { \num[exponent-mode=scientific,round-mode=places,round-precision=2] { \fp_eval:n {#1} } }
+      { \Missing }
+  }
+% \Pct{child}{parent}: per cent with one decimal
+\NewDocumentCommand \Pct { m m } { \Show[1]{ 100 * \Val{#1} / \Val{#2} } }
+\ExplSyntaxOff
