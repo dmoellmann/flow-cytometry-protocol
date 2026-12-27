@@ -30,9 +30,11 @@
 \SetNum{SpFraction}{1/3}          % part of the spleen you processed (1 = whole, 1/2, 1/3)
 \SetNum{SpVolume}{1}              % ml FACS buffer the pellet was resuspended in
 \SetNum{SpDF}{40}                 % Neubauer dilution factor: 1:20, then 1:1 trypan blue = 40
-\SetCounts{SpNeuLive}{}           % live cells in each large square, e.g. {52, 47}
+\SetNum{SpNeuMl}{11.2e6}          % Neubauer result written down in the lab, live cells per ml
+\SetNum{SpNeuLiveN}{2}            % large squares counted (counts per square were not written down)
 \SetCounts{SpNeuDead}{}           % dead (blue) cells in the same squares
-\SetCounts{SpGuava}{}             % Guava viable cells per ml, one value per well, e.g. {2.1e7, 1.9e7}
+\SetNum{SpGuava}{5.6e6}           % Guava result, viable cells per ml
+\SetNum{SpGuavaN}{}               % Guava wells behind that value
 \SetCounts{SpGuavaViab}{}         % Guava viability in %, same wells
 
 % ---------------- spleen: event counts from FlowJo ----------------
@@ -63,7 +65,8 @@
 \SetNum{BmNeutro}{}               % CD11b+ Ly-6G+   Python check: 43550
 
 % ---------------- calculated from the numbers above (nothing to type) ----------------
-\SetNum{SpNeuMl}{\Val{SpNeuLive}*10000*\Val{SpDF}}                  % live cells per ml
+\SetNum{SpNeuLive}{\Val{SpNeuMl}/(10000*\Val{SpDF})}                % mean live cells per square, back-calculated
+\SetNum{SpNeuLiveSum}{\Val{SpNeuLive}*\Val{SpNeuLiveN}}             % live cells in all squares, back-calculated
 \SetNum{SpNeuOrgan}{\Val{SpNeuMl}*\Val{SpVolume}/\Val{SpFraction}}  % live cells per whole spleen
 \SetNum{SpNeuViab}{100*\Val{SpNeuLive}/(\Val{SpNeuLive}+\Val{SpNeuDead})}
 \SetNum{SpGuavaOrgan}{\Val{SpGuava}*\Val{SpVolume}/\Val{SpFraction}}
@@ -157,7 +160,7 @@ CD4 antibodies with FITC dye were used to exclude CD4+ T cells (\cref{tab:panel}
     Spleen & Neubauer chamber & Guava easyCyte \\
     \midrule
     Squares or wells counted & \Show{\Val{SpNeuLiveN}} & \Show{\Val{SpGuavaN}} \\
-    Mean live cells per large square & \Show[1]{\Val{SpNeuLive}} & -- \\
+    Mean live cells per large square\textsuperscript{a} & \Show[1]{\Val{SpNeuLive}} & -- \\
     Live cells per ml & \Sci{\Val{SpNeuMl}} & \Sci{\Val{SpGuava}} \\
     Viability (\%) & \Show[1]{\Val{SpNeuViab}} & \Show[1]{\Val{SpGuavaViab}} \\
     Live cells per whole spleen & \Sci{\Val{SpNeuOrgan}} & \Sci{\Val{SpGuavaOrgan}} \\
@@ -165,6 +168,9 @@ CD4 antibodies with FITC dye were used to exclude CD4+ T cells (\cref{tab:panel}
     Ratio Guava / Neubauer & \multicolumn{2}{r@{}}{\Show[2]{\Val{SpGuavaOrgan}/\Val{SpNeuOrgan}}} \\
     \bottomrule
   \end{tabularx}
+
+  \smallskip
+  \textsuperscript{a} Back-calculated from the cells per ml; the counts per square were not recorded.
 \end{table}
 
 \NOTE{1.2 c: CD8 T cells per spleen}{Frequency among live single cells (from \cref{sec:gating}) times live cells per spleen, with \cref{eq:target}. Give the number for both counting methods and say that n = 1.}
